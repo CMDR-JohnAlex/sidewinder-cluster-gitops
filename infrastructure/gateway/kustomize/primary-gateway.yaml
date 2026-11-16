@@ -71,6 +71,15 @@ spec:
           - kind: Secret
             name: sidewinder-lan-tls
 
+    - name: terrarium
+      protocol: TCP
+      port: 8013
+      allowedRoutes:
+        namespaces:
+          from: All
+        kinds:
+          - kind: TCPRoute
+
     - name: http-alt
       protocol: HTTP
       port: 8080
