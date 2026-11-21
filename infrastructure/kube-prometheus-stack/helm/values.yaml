@@ -547,7 +547,7 @@ alertmanager:
     updatePolicy:
       # Specifies whether recommended updates are applied when a Pod is started and whether recommended updates
       # are applied during the life of a Pod. Possible values are "Off", "Initial", "Recreate", and "InPlaceOrRecreate".
-      updateMode: Off # Default: Recreate
+      updateMode: "Off" # Default: Recreate
 
   ## Alertmanager configuration directives
   ## ref: https://prometheus.io/docs/alerting/configuration/#configuration-file
@@ -3691,7 +3691,7 @@ prometheusOperator:
       # minReplicas: 1
       # Specifies whether recommended updates are applied when a Pod is started and whether recommended updates
       # are applied during the life of a Pod. Possible values are "Off", "Initial", "Recreate", and "InPlaceOrRecreate".
-      updateMode: Off # Default: Recreate
+      updateMode: "Off" # Default: Recreate
 
   ## Prometheus-operator image
   ##
@@ -4091,7 +4091,7 @@ prometheus:
     updatePolicy:
       # Specifies whether recommended updates are applied when a Pod is started and whether recommended updates
       # are applied during the life of a Pod. Possible values are "Off", "Initial", "Recreate", and "InPlaceOrRecreate".
-      updateMode: Off # Default: Recreate
+      updateMode: "Off" # Default: Recreate
 
   # Ingress exposes thanos sidecar outside the cluster
   thanosIngress:
