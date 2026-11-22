@@ -1,0 +1,44 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: nvidia-device-plugin
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+
+spec:
+  project: workloads
+
+  sources:
+    # Helm chart
+    - repoURL: https://nvidia.github.io/k8s-device-plugin
+      chart: nvidia-device-plugin
+      targetRevision: 'v0.20.2'
+      helm:
+        valueFiles:
+          - $values/workloads/nvidia-device-plugin/helm/values.yaml
+
+    # Values repository
+    - repoURL: https://github.com/CMDR-JohnAlex/sidewinder-cluster-gitops.git
+      targetRevision: main
+      ref: values
+
+    # Kustomize
+    # - repoURL: https://github.com/CMDR-JohnAlex/sidewinder-cluster-gitops.git
+    #   targetRevision: main
+    #   path: workloads/nvidia-device-plugin/kustomize
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nvidia-device-plugin
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - ServerSideApply=true
+      - CreateNamespace=true

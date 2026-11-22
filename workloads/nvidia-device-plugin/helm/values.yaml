@@ -1,0 +1,18 @@
+---
+# On the nodes with NVIDIA GPUs, remember to install `nvidia-container-toolkit` and run:
+# `sudo nvidia-ctk runtime configure --runtime=containerd --set-as-default`
+# `sudo systemctl restart containerd`
+
+# affinity:
+#   nodeAffinity:
+#     requiredDuringSchedulingIgnoredDuringExecution:
+#       nodeSelectorTerms:
+#         - matchExpressions:
+#             - key: hardware.sidewinder.lan/gpu-model
+#               operator: In
+#               values:
+#                 - geforce-gtx-745
+
+# GPU Feature Discovery
+gfd:
+  enabled: true
