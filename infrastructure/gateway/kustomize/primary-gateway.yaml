@@ -125,6 +125,15 @@ spec:
         kinds:
           - kind: TCPRoute
 
+    - name: minecraft-i-c0952d4b
+      protocol: TCP
+      port: 25567
+      allowedRoutes:
+        namespaces:
+          from: All
+        kinds:
+          - kind: TCPRoute
+
     - name: minecraft-i-2t6sqrjy
       protocol: TCP
       port: 25568

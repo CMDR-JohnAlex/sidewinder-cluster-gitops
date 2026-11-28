@@ -1,0 +1,37 @@
+---
+apiVersion: gateway.networking.k8s.io/v1alpha2
+kind: TCPRoute
+
+metadata:
+  name: mc-i-c0952d4b-tcproute
+
+spec:
+  parentRefs:
+    - name: primary-gateway
+      namespace: envoy-gateway-system
+      sectionName: minecraft-i-c0952d4b
+
+  # TODO: Look into DNS SRV records for MC servers.
+
+  rules:
+    - backendRefs:
+        - name: mc-i-c0952d4b-svc # SVC name (internal IP:PORT).
+          port: 25565
+
+# ---
+# apiVersion: gateway.networking.k8s.io/v1alpha2
+# kind: UDPRoute
+
+# metadata:
+#   name: mc-i-c0952d4b-udproute
+
+# spec:
+#   parentRefs:
+#     - name: primary-gateway
+#       namespace: envoy-gateway-system
+#       sectionName: minecraft-vc
+
+#   rules:
+#     - backendRefs:
+#         - name: mc-i-c0952d4b-svc # SVC name (internal IP:PORT).
+#           port: 24454

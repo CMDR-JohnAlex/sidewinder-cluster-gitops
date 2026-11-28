@@ -1,0 +1,206 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: mc-i-c0952d4b-deployment
+  labels:
+    app: mc-i-c0952d4b-deployment
+
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+  # Kubernetes tries to spin up a new pod before terminating the old one.
+  # This will ensure the old pod lets go of the ReadWriteOnce PVC before the new one is created so that the new one can grab the PVC.
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: mc-i-c0952d4b-pod
+
+  template:
+    metadata:
+      labels:
+        app: mc-i-c0952d4b-pod
+
+    spec:
+      # initContainers:
+      #   - name: init-configs
+      #     image: busybox:latest
+      #     command:
+      #       - sh
+      #       - -c
+      #       - |
+      #         echo "Copying configuration files."
+      #         mkdir -p /data/plugins/SkinsRestorer
+
+      #         cp /tmp/configs/skinsrestorer-config.yml /data/plugins/SkinsRestorer/config.yml
+
+      #         echo "Configs successfully deployed!"
+
+      #     volumeMounts:
+      #       - name: mc-i-c0952d4b-data
+      #         mountPath: /data
+
+      #       - name: mc-i-c0952d4b-configs
+      #         mountPath: /tmp/configs
+
+      # Hard node selector:
+      nodeSelector:
+        kubernetes.io/hostname: hauler-01
+
+      # Preferred node selector:
+      # affinity:
+      #   nodeAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         preference:
+      #           matchExpressions:
+      #             - key: kubernetes.io/hostname
+      #               operator: In
+      #               values:
+      #                 - hauler-01
+
+      containers:
+        - name: mc-i-c0952d4b
+          image: itzg/minecraft-server:java17
+          # Use java17 for 1.20.1
+          # Use java21 for 1.21.1
+
+          env:
+            - name: EULA
+              value: 'TRUE'
+            # - name: TYPE
+            #   value: 'FORGE'
+            # - name: VERSION
+            #   value: '1.21.1'
+            - name: MODPACK_PLATFORM
+              value: AUTO_CURSEFORGE # Reads Minecraft version and mod loader from pack manifest.
+            - name: CF_SLUG
+              value: "custom"
+            - name: CF_MODPACK_ZIP
+              value: "/data/Halbergen Modpack 3.1.zip"
+
+            # TODO: (if needed) Kubernetes secret with curseforge API key.
+            # - name: CF_API_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: curseforge
+            #       key: api-key
+
+            - name: MEMORY
+              value: '4096M'
+            - name: MAX_PLAYERS
+              value: '7'
+            - name: MOTD
+              value: |-
+                Halbergen Central
+            - name: ICON
+              value: '/icon/icon.png'
+            - name: OVERRIDE_ICON
+              value: 'true'
+            - name: ONLINE_MODE
+              value: 'true'
+            - name: USE_MEOWICE_FLAGS
+              value: "true"
+            - name: SEED
+              value: '-1626531472' # Original seed text is a secret! :>
+            - name: LEVEL
+              value: "world"
+            - name: SPAWN_PROTECTION
+              value: '0'
+            - name: BROADCAST_RCON_TO_OPS
+              value: "false"
+            - name: BROADCAST_CONSOLE_TO_OPS
+              value: 'false'
+            - name: EXISTING_OPS_FILE
+              value: MERGE
+            - name: OPS
+              value: |-
+                CMDR_JohnAlex
+            - name: ENABLE_WHITELIST
+              value: "true"
+            - name: EXISTING_WHITELIST_FILE
+              value: MERGE
+            - name: WHITELIST
+              value: |-
+                CMDR_JohnAlex
+                Godsdog7
+                MichaelKera
+                HHugh
+                Wikeinger
+                SpinoRider147
+            - name: ANNOUNCE_PLAYER_ACHIEVEMENTS
+              value: 'true'
+            - name: LOG_TIMESTAMP
+              value: 'true'
+
+            # - name: JVM_XX_OPTS
+            #   value: >-
+            #     -XX:ABC
+
+          ports:
+            - containerPort: 25565
+              name: i-c0952d4b-tcp
+              protocol: TCP
+            # - containerPort: 24454
+            #   name: i-c0952d4b-udp
+            #   protocol: UDP
+
+          resources:
+            limits:
+              # cpu:  2000m
+              memory: 8Gi
+            requests:
+              cpu: 1000m
+              memory: 5Gi
+
+          # TODO: Verify probes have correct/good settings.
+          startupProbe:
+            exec:
+              command: ["mc-health"]
+            initialDelaySeconds: 0
+            # 15 minutes to start up: (10*120) seconds
+            periodSeconds: 10
+            failureThreshold: 120
+            # 5 seconds to reply:
+            timeoutSeconds: 5
+
+          livenessProbe:
+            exec:
+              command: ["mc-health"]
+            # 2.5 minutes (5 missed messages) before death:
+            periodSeconds: 30
+            failureThreshold: 5
+            # 5 seconds to reply:
+            timeoutSeconds: 5
+
+
+          readinessProbe:
+            exec:
+              command: ["mc-health"]
+            periodSeconds: 30
+            failureThreshold: 5
+            timeoutSeconds: 5
+
+          volumeMounts:
+            - name: mc-i-c0952d4b-data
+              mountPath: /data
+
+            - name: mc-i-c0952d4b-icon
+              subPath: mc-i-c0952d4b-icon.png
+              mountPath: /icon/icon.png
+
+      volumes:
+        - name: mc-i-c0952d4b-data
+          persistentVolumeClaim:
+            claimName: mc-i-c0952d4b-data
+
+        # - name: mc-i-c0952d4b-configs
+        #   configMap:
+        #     name: mc-i-c0952d4b-configs
+
+        - name: mc-i-c0952d4b-icon
+          configMap:
+            name: mc-i-c0952d4b-icon

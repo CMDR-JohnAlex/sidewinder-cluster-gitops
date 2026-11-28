@@ -1,0 +1,19 @@
+---
+# New Halbergen,            EST 2026-04-23
+# Kubernetes-ified              2026-11-28
+# Fully Migrated to Kubernetes  XXXX-XX-XX
+# New Halbergen 2.0             XXXX-XX-XX
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+  - pvc.yaml
+  - svc.yaml
+  - gateway.yaml
+
+configMapGenerator:
+    - name: nginx-config-i-c0952d4b
+      files:
+        - default.conf

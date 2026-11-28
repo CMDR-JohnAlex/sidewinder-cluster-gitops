@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: mc-i-c0952d4b-svc
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: mc-i-c0952d4b-pod
+
+  ports:
+    - name: i-c0952d4b-tcp
+      protocol: TCP
+      port: 25565
+      targetPort: 25565
+
+    # - name: i-c0952d4b-udp
+    #   protocol: UDP
+    #   port: 24454
+    #   targetPort: 24454
