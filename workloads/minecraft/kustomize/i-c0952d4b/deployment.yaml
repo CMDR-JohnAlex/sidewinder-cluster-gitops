@@ -164,8 +164,8 @@ spec:
             # 15 minutes to start up: (10*120) seconds
             periodSeconds: 10
             failureThreshold: 120
-            # 5 seconds to reply:
-            timeoutSeconds: 5
+            # 10 seconds to reply:
+            timeoutSeconds: 10
 
           livenessProbe:
             exec:
@@ -173,8 +173,8 @@ spec:
             # 2.5 minutes (5 missed messages) before death:
             periodSeconds: 30
             failureThreshold: 5
-            # 5 seconds to reply:
-            timeoutSeconds: 5
+            # 10 seconds to reply:
+            timeoutSeconds: 10
 
 
           readinessProbe:
@@ -182,7 +182,7 @@ spec:
               command: ["mc-health"]
             periodSeconds: 30
             failureThreshold: 5
-            timeoutSeconds: 5
+            timeoutSeconds: 10
 
           volumeMounts:
             - name: mc-i-c0952d4b-data
