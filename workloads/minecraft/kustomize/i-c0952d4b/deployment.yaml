@@ -110,6 +110,13 @@ spec:
               value: "world"
             - name: SPAWN_PROTECTION
               value: '0'
+            - name: ENABLE_RCON # RCON is enabled on port 25575. Do not expose this port!!!
+              value: 'true'
+            - name: RCON_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mc-i-c0952d4b-rcon
+                  key: password
             - name: BROADCAST_RCON_TO_OPS
               value: "false"
             - name: BROADCAST_CONSOLE_TO_OPS
@@ -192,6 +199,36 @@ spec:
               subPath: mc-i-c0952d4b-icon.png
               mountPath: /icon/icon.png
 
+        - name: mc-backup
+          image: itzg/mc-backup
+          env:
+            - name: BACKUP_INTERVAL
+              value: "72h"
+            - name: PRUNE_BACKUPS_DAYS
+              value: "30"
+            - name: RCON_HOST
+              value: "localhost"
+            - name: RCON_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mc-i-c0952d4b-rcon
+                  key: password
+
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+
+          volumeMounts:
+            - name: mc-i-c0952d4b-data
+              mountPath: /data
+              readOnly: true
+            - name: mc-i-c0952d4b-backups
+              mountPath: /backups
+
       volumes:
         - name: mc-i-c0952d4b-data
           persistentVolumeClaim:
@@ -204,3 +241,7 @@ spec:
         - name: mc-i-c0952d4b-icon
           configMap:
             name: mc-i-c0952d4b-icon
+
+        - name: mc-i-c0952d4b-backups
+          persistentVolumeClaim:
+            claimName: mc-i-c0952d4b-backups

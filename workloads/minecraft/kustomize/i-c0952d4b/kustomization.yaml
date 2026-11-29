@@ -9,6 +9,7 @@ resources:
   - svc.yaml
   - gateway.yaml
   - vpa.yaml
+  - rcon-sealed-secret.yaml
 
   - nginx
 

@@ -14,3 +14,20 @@ spec:
   resources:
     requests:
       storage: 5Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: mc-i-c0952d4b-backups
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  storageClassName: hdd-general
+
+  resources:
+    requests:
+      storage: 30Gi
