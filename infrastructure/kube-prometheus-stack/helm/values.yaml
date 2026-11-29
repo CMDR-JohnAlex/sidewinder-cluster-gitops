@@ -4739,7 +4739,7 @@ prometheus:
 
     ## How long to retain metrics
     ##
-    retention: 10d
+    retention: 90d # 10d
 
     ## Maximum size of metrics
     ## Unit format should be in the form of "50GiB"
@@ -4852,7 +4852,7 @@ prometheus:
     ##
      volumeClaimTemplate:
        spec:
-         storageClassName: usb-flash
+         storageClassName: hdd-backup
          accessModes: ["ReadWriteOnce"]
          resources:
            requests:
